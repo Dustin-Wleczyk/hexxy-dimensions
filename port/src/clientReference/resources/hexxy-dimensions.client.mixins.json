@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "net.walksanator.hexdim.mixin.client",
+    "plugin": "net.walksanator.hexdim.mixin.HexDimClientMixinConfigPlugin",
+	"compatibilityLevel": "JAVA_17",
+	"client": [
+		"ExampleClientMixin",
+      "vanilla.WorldRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

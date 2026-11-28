@@ -1,0 +1,295 @@
+{
+  "category": "hexcasting:patterns/great_spells",
+  "condition": {
+    "advancement": "hexcasting:root",
+    "flag": "",
+    "type": "hexcasting:guide_visibility"
+  },
+  "hide_while_locked": false,
+  "icon": {
+    "id": "minecraft:end_portal_frame"
+  },
+  "id": "hexcasting:patterns/great_spells/hexdim_dimension",
+  "name": "hexdim.entry.dim",
+  "pages": [
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_0",
+      "text": "guide.hexdim.patterns.great_spells.dimension.0.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_1",
+      "text": "guide.hexdim.patterns.great_spells.dimension.1.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/create",
+      "input": "guide.hexdim.patterns.great_spells.dimension.2.input",
+      "op_id": "hexdim:dim/create",
+      "output": "guide.hexdim.patterns.great_spells.dimension.2.output",
+      "text": "guide.hexdim.patterns.great_spells.dimension.2.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_3",
+      "text": "guide.hexdim.patterns.great_spells.dimension.3.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/kidnap",
+      "input": "guide.hexdim.patterns.great_spells.dimension.4.input",
+      "op_id": "hexdim:dim/kidnap",
+      "output": "",
+      "text": "guide.hexdim.patterns.great_spells.dimension.4.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_5",
+      "text": "guide.hexdim.patterns.great_spells.dimension.5.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/cast/activate",
+      "input": "guide.hexdim.patterns.great_spells.dimension.6.input",
+      "op_id": "hexdim:dim/cast/activate",
+      "output": "",
+      "text": "guide.hexdim.patterns.great_spells.dimension.6.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_7",
+      "text": "guide.hexdim.patterns.great_spells.dimension.7.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/cast/deactivate",
+      "input": "",
+      "op_id": "hexdim:dim/cast/deactivate",
+      "output": "",
+      "text": "guide.hexdim.patterns.great_spells.dimension.8.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_9",
+      "text": "guide.hexdim.patterns.great_spells.dimension.9.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/kick",
+      "input": "guide.hexdim.patterns.great_spells.dimension.10.input",
+      "op_id": "hexdim:dim/kick",
+      "output": "",
+      "text": "guide.hexdim.patterns.great_spells.dimension.10.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_11",
+      "text": "guide.hexdim.patterns.great_spells.dimension.11.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/rel/to",
+      "input": "guide.hexdim.patterns.great_spells.dimension.12.input",
+      "op_id": "hexdim:dim/rel/to",
+      "output": "guide.hexdim.patterns.great_spells.dimension.12.output",
+      "text": "guide.hexdim.patterns.great_spells.dimension.12.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_13",
+      "text": "guide.hexdim.patterns.great_spells.dimension.13.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/rel/from",
+      "input": "guide.hexdim.patterns.great_spells.dimension.14.input",
+      "op_id": "hexdim:dim/rel/from",
+      "output": "guide.hexdim.patterns.great_spells.dimension.14.output",
+      "text": "guide.hexdim.patterns.great_spells.dimension.14.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_15",
+      "text": "guide.hexdim.patterns.great_spells.dimension.15.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/pos/set",
+      "input": "guide.hexdim.patterns.great_spells.dimension.16.input",
+      "op_id": "hexdim:dim/pos/set",
+      "output": "guide.hexdim.patterns.great_spells.dimension.16.output",
+      "text": "guide.hexdim.patterns.great_spells.dimension.16.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/perm/remove",
+      "input": "guide.hexdim.patterns.great_spells.dimension.17.input",
+      "op_id": "hexdim:dim/perm/remove",
+      "output": "guide.hexdim.patterns.great_spells.dimension.17.output",
+      "text": "guide.hexdim.patterns.great_spells.dimension.17.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_18",
+      "text": "guide.hexdim.patterns.great_spells.dimension.18.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/time",
+      "input": "guide.hexdim.patterns.great_spells.dimension.19.input",
+      "op_id": "hexdim:dim/time",
+      "output": "guide.hexdim.patterns.great_spells.dimension.19.output",
+      "text": "guide.hexdim.patterns.great_spells.dimension.19.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_20",
+      "text": "guide.hexdim.patterns.great_spells.dimension.20.text",
+      "title": "",
+      "type": "modonomicon:text"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "hexdim:dim/carved",
+      "input": "guide.hexdim.patterns.great_spells.dimension.21.input",
+      "op_id": "hexdim:dim/carved",
+      "output": "guide.hexdim.patterns.great_spells.dimension.21.output",
+      "text": "guide.hexdim.patterns.great_spells.dimension.21.text",
+      "type": "hexcasting:pattern"
+    },
+    {
+      "condition": {
+        "advancement": "hexcasting:root",
+        "flag": "",
+        "type": "hexcasting:guide_visibility"
+      },
+      "id": "page_22",
+      "text": "guide.hexdim.patterns.great_spells.dimension.22.text",
+      "title": "",
+      "type": "modonomicon:text"
+    }
+  ],
+  "sort_number": 1,
+  "type": "modonomicon:content",
+  "x": 0,
+  "y": 0
+}

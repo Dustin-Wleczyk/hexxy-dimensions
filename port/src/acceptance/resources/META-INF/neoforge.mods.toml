@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+[[mods]]
+modId="hexdim_acceptance"
+version="1"
+displayName="Disposable Hexxy Dimensions Acceptance Fixture"
+[[dependencies.hexdim_acceptance]]
+modId="hexdim"
+type="required"
+versionRange="[1.3.0,)"
+ordering="AFTER"
+side="BOTH"

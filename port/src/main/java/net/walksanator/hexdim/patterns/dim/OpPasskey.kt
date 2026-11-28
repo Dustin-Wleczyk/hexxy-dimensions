@@ -1,0 +1,28 @@
+package net.walksanator.hexdim.patterns.dim
+
+import at.petrak.hexcasting.api.casting.castables.ConstMediaAction
+import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
+import at.petrak.hexcasting.api.casting.iota.Iota
+import at.petrak.hexcasting.api.casting.iota.Vec3Iota
+import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
+import net.minecraft.network.chat.Component
+import net.walksanator.hexdim.iotas.RoomIota
+import net.walksanator.hexdim.iotas.setPermision
+
+class OpPasskey(private val acceptRelative: Boolean) : ConstMediaAction {
+    override val argc: Int
+        get() {return if (acceptRelative) {2} else {1}}
+    override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
+        val iota = args[0] as? RoomIota ?: throw MishapInvalidIota(args[0],0,Component.literal("Expected a Room Iota"))
+        return if (acceptRelative) {
+            val pos = args[1]
+            if (pos.type != Vec3Iota.TYPE) { throw MishapInvalidIota(iota,1, Component.literal("Expected Vec3 Iota"))}
+            listOf(
+                iota.copy(spawnpos = (pos as Vec3Iota).vec3, permissions = iota.permissions.setPermision("W",true))
+            )
+        } else {
+            if (iota.type != RoomIota.TYPE) { throw MishapInvalidIota(iota,0, Component.literal("Expected Room Iota"))}
+            listOf(iota.copy(permissions = listOf(true,false,false)))
+        }
+    }
+}

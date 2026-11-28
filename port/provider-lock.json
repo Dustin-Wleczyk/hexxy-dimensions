@@ -1,0 +1,12 @@
+[
+  {
+    "coordinate": "org.hexcasting.addons.fixture:hexmachina:1.0.0+26.3.1.sha256-036143272999983cdfe94b8bf0eaafcb1d9113b1982f6344132c27b47006e5dc",
+    "path": "org/hexcasting/addons/fixture/hexmachina/1.0.0+26.3.1.sha256-036143272999983cdfe94b8bf0eaafcb1d9113b1982f6344132c27b47006e5dc/hexmachina-1.0.0+26.3.1.sha256-036143272999983cdfe94b8bf0eaafcb1d9113b1982f6344132c27b47006e5dc.jar",
+    "sha256": "036143272999983cdfe94b8bf0eaafcb1d9113b1982f6344132c27b47006e5dc",
+    "scope": "hexxy-dimensions-runtime",
+    "runtimeName": "hexmachina-1.0.0+26.3.1.jar",
+    "runtimeFlag": "hexmachinaIntegration",
+    "compile": false,
+    "runtimeFlagPresence": true
+  }
+]

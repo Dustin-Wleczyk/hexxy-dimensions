@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "hexdim:dim/create",
+    "hexdim:dim/kidnap",
+    "hexdim:dim/kick",
+    {
+      "id": "hexdim:dim/downgrade",
+      "required": false
+    },
+    {
+      "id": "hexdim:dim/downgrade/pos",
+      "required": false
+    },
+    "hexdim:dim/rel/to",
+    "hexdim:dim/rel/from",
+    "hexdim:dim/cast/activate",
+    "hexdim:dim/cast/deactivate",
+    "hexdim:dim/carved",
+    "hexdim:dim/time"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "upstream": "https://github.com/walksanatora/hexxy-dimensions.git",
+  "pinned_revision": "513e2f89c1bb88dff743f165a8e3e040a8596f5d",
+  "original_notice_files": {
+    "LICENSE": "6d489af6292662d9e36d34ce49423784984a5f6e41d7b58f49b01264df59fa03"
+  },
+  "target": {
+    "minecraft": "26.3",
+    "neoforge": "26.3.0.98",
+    "java": 25
+  },
+  "reference_rc3_jar": "hexxy-dimensions-1.3.0+26.3.1.dev.sha256-f3736fd8a889.jar",
+  "reference_rc3_sha256": "f3736fd8a8892c119c36b73e33ed3f71c01685df0365ce86c834958615020e67",
+  "upstream_author_attribution": "CC0 affirmer unnamed. Port credits walksanator.",
+  "locked_input_manifest": "dependency-lock.json",
+  "additional_packaged_notices": []
+}
