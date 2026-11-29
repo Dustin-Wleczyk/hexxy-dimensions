@@ -10,7 +10,7 @@ description='''Hex Casting pocket rooms, allocation and teleportation.'''
 [[dependencies.hexdim]]
 modId="neoforge"
 type="required"
-versionRange="[26.3.0.98]"
+versionRange="[26.3.0.98,26.3.0.102]"
 ordering="NONE"
 side="BOTH"
 [[dependencies.hexdim]]
