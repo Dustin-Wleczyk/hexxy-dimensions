@@ -10,7 +10,7 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapDisallowedSpell
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs
 import at.petrak.hexcasting.common.lib.hex.HexEvalSounds
-import net.minecraft.text.Text
+import net.minecraft.network.chat.Component
 import net.walksanator.hexdim.HexxyDimensions
 import net.walksanator.hexdim.casting.HexDimComponents
 import net.walksanator.hexdim.iotas.RoomIota
@@ -27,13 +27,13 @@ class OpDimExecute(val activate: Boolean) : Action {
         val stack = image.stack.toMutableList()
         val room = if (activate) {
             val room = stack.removeLastOrNull() ?: throw MishapNotEnoughArgs(1,0)
-            if (room.type != RoomIota.TYPE) {throw MishapInvalidIota(room,1, Text.translatable("hexdim.iota.room"))}
-            if (!(room as RoomIota).permissions[2]) {throw MishapInvalidIota(room,1, Text.translatable("hexdim.iota.permissions.execute"))}
+            if (room.type != RoomIota.TYPE) {throw MishapInvalidIota(room,0, Component.translatable("hexdim.iota.room"))}
+            if (!(room as RoomIota).permissions[2]) {throw MishapInvalidIota(room,0, Component.translatable("hexdim.iota.permissions.execute"))}
             Optional.of(room.pay)
         } else {
             Optional.empty()
         }
-        return exec(room,env,image,continuation)
+        return exec(room,env,image.copy(stack=at.petrak.hexcasting.api.utils.TreeList.from(stack)),continuation)
     }
 
     private fun exec(roomOpt: Optional<Pair<Int,Int>>, env: CastingEnvironment, image: CastingImage, continuation: SpellContinuation): OperationResult {
@@ -58,7 +58,7 @@ class OpDimExecute(val activate: Boolean) : Action {
             (env as MixinCastingEnvironment).setWorld(oldWorld)
         }
 
-        return OperationResult(image, listOf(), continuation, HexEvalSounds.HERMES)
+        return OperationResult(image, listOf(), continuation, HexEvalSounds.HERMES.get())
 
     }
 }

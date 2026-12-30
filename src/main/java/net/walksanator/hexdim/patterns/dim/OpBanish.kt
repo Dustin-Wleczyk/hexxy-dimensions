@@ -7,14 +7,12 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.iota.ListIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapDisallowedSpell
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
-import net.fabricmc.fabric.api.dimension.v1.FabricDimensions
-import net.minecraft.entity.Entity
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.text.Text
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.TeleportTarget
-import net.minecraft.world.World
+import net.minecraft.world.entity.Entity
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.network.chat.Component
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.Level
 import net.walksanator.hexdim.casting.HexDimComponents
 import net.walksanator.hexdim.mishap.MishapInvalidEnv
 
@@ -25,25 +23,25 @@ class OpBanish : ConstMediaAction {
         val envEnabled = ext != null
         if (envEnabled) {
             val iota = args[0]
-            val world = env.world.server.getWorld(World.OVERWORLD)!!
+            val world = env.world.server.getLevel(Level.OVERWORLD)!!
             when (iota.type) {
                 ListIota.TYPE -> {
                     val iotas = (iota as ListIota).list.filter { value -> value.type == EntityIota.TYPE }
                     if (iotas.isEmpty()) {
-                        throw MishapInvalidIota(iota, 0, Text.literal("List contains no entities"))
+                        throw MishapInvalidIota(iota, 0, Component.literal("List contains no entities"))
                     }
                     for (entity in iotas) {
-                        val target = (entity as EntityIota).entity
+                        val target = (entity as EntityIota).getEntity(env.world)!!
                         env.assertEntityInRange(target)
                         banish(world, target)
                     }
                 }
                 EntityIota.TYPE -> {
-                    val target = (iota as EntityIota).entity
+                    val target = (iota as EntityIota).getEntity(env.world)!!
                     env.assertEntityInRange(target)
                     banish(world, target)
                 }
-                else -> throw MishapInvalidIota(iota,0,Text.literal("Iota is not a list of entities or entity"))
+                else -> throw MishapInvalidIota(iota,0,Component.literal("Iota is not a list of entities or entity"))
             }
         } else {
             throw MishapInvalidEnv()
@@ -52,36 +50,11 @@ class OpBanish : ConstMediaAction {
     }
 
     companion object {
-        fun banish(world: ServerWorld, target: Entity) {
-            if (target is ServerPlayerEntity) {
-                val spawndim = target.server.getWorld(target.spawnPointDimension)!!
-                val spawnpos = target.spawnPointPosition
-                FabricDimensions.teleport(
-                    target,
-                    spawndim,
-                    TeleportTarget(
-                        spawnpos?.toCenterPos()?: spawndim.spawnPos.toCenterPos(),
-                        Vec3d.ZERO,
-                        target.spawnAngle,
-                        0f
-                    )
-                )
-            } else {
-                target.moveToWorld(world.server.overworld)
-            }
-
-//            val pos = world.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, world.spawnPos)
-//            target.remove(Entity.RemovalReason.DISCARDED)
-//            FabricDimensions.teleport(
-//                target,
-//                world,
-//                TeleportTarget(
-//                    pos.toCenterPos(),
-//                    target.velocity,
-//                    target.headYaw,
-//                    target.pitch
-//                )
-//            )
+        fun banish(world:ServerLevel,target:Entity){val server=world.server
+            val data=if(target is ServerPlayer)target.respawnConfig?.respawnData()else null
+            val destination=if(data!=null)server.getLevel(data.dimension())?:server.overworld()else server.overworld()
+            val pos=Vec3.atCenterOf(data?.pos()?:destination.respawnData.pos())
+            target.teleport(net.minecraft.world.level.portal.TeleportTransition(destination,pos,Vec3.ZERO,data?.yaw()?:0f,0f,net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING))
         }
     }
 }

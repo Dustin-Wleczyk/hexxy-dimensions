@@ -2,28 +2,31 @@ package net.walksanator.hexdim
 
 import at.petrak.hexcasting.api.casting.ParticleSpray
 import at.petrak.hexcasting.api.pigment.FrozenPigment
-import at.petrak.hexcasting.client.particles.ConjureParticle
 import at.petrak.hexcasting.common.lib.HexItems
 import at.petrak.hexcasting.common.lib.HexParticles
 import at.petrak.hexcasting.common.particles.ConjureParticleOptions
-import net.minecraft.block.Block
-import net.minecraft.block.Blocks
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.particle.ParticleTypes
-import net.minecraft.registry.RegistryKey
-import net.minecraft.registry.RegistryKeys
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtAccounter
+import net.minecraft.nbt.NbtIo
+import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.resources.ResourceKey
+import net.minecraft.core.registries.Registries
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.network.ServerPlayerEntity
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.util.DyeColor
-import net.minecraft.util.Identifier
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Vec3d
-import net.minecraft.world.PersistentState
-import net.minecraft.world.chunk.ChunkStatus
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.item.DyeColor
+import net.minecraft.resources.Identifier
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3
+import net.minecraft.world.level.saveddata.SavedData
+import net.minecraft.world.level.storage.LevelResource
+import net.minecraft.world.level.chunk.status.ChunkStatus
 import net.walksanator.hexdim.util.Rectangle
 import net.walksanator.hexdim.util.Room
 import net.walksanator.hexdim.util.addRectangle
+import java.nio.file.Files
 import java.util.*
 import kotlin.collections.ArrayList
 
@@ -40,13 +43,13 @@ fun IntArray.chunked(size: Int): List<IntArray> {
     return result
 }
 
-class HexxyDimStorage : PersistentState() {
+class HexxyDimStorage : SavedData() {
     val open = ArrayList<Room>()
     val all = ArrayList<Room>()
     val free = ArrayList<Int>()
-    var world: ServerWorld? = null
+    var world: ServerLevel? = null
 
-    val beamDebugPlayers: MutableList<ServerPlayerEntity> = mutableListOf()
+    val beamDebugPlayers: MutableList<ServerPlayer> = mutableListOf()
 
     val uncarvedRooms: MutableList<Pair<Room,Iterator<BlockPos>>> = mutableListOf()
 
@@ -60,20 +63,20 @@ class HexxyDimStorage : PersistentState() {
         rooms.forEach { enqueRoomCarving(it) }
     }
 
-    override fun writeNbt(nbt: NbtCompound): NbtCompound {
+    fun writeNbt(nbt: CompoundTag): CompoundTag {
         val rectangles = IntArray(all.size * Room.argc)
         for ((idx, rect) in all.withIndex()) {
             rect.toIntArray().copyInto(rectangles, idx * Room.argc)
         }
         nbt.putIntArray("rects", rectangles)
-        nbt.putIntArray("free", free)
+        nbt.putIntArray("free", free.toIntArray())
         return nbt
     }
 
     fun mallocRoom(size: Pair<Int, Int>, height: Int): Room? {
         val size2 = Pair(size.first + X_PADDING, size.second + Y_PADDING)
         val posRect = addRectangle(size2, height, this, Pair(0, 0), Pair(X_PADDING, Y_PADDING))
-        markDirty()
+        setDirty()
         return if (posRect) {
             all.last()
         } else {
@@ -98,23 +101,23 @@ class HexxyDimStorage : PersistentState() {
                  val chunkPos = world?.getChunk(pos)!!.pos
                  val chunk = world?.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.FULL, true)
 
-                 world?.setBlockState(pos,Blocks.AIR.defaultState,Block.NOTIFY_ALL)
+                 world?.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_ALL)
                  ParticleSpray.burst(
-                     Vec3d(
+                     Vec3(
                          pos.x.toDouble()+0.5,
                         pos.y.toDouble()+0.5,
                         pos.z.toDouble()+0.5,
                         ), 1.0, 10
-                 ).sprayParticles(world!!, FrozenPigment(HexItems.DYE_PIGMENTS[DyeColor.LIGHT_BLUE]!!.defaultStack, UUID.randomUUID()))
+                 ).sprayParticles(world!!, FrozenPigment(HexItems.DYE_PIGMENTS[DyeColor.LIGHT_BLUE]!!.get().defaultInstance, UUID.randomUUID()))
 
                  for (player in beamDebugPlayers) {
-                     player.teleport(pos.x.toDouble()+0.5,pos.y.toDouble()+0.5,pos.z.toDouble()+0.5)
+                     player.teleportTo(pos.x.toDouble()+0.5,pos.y.toDouble()+0.5,pos.z.toDouble()+0.5)
                  }
 
                  //world?.randomAlivePlayer?.teleport(pos.x.toDouble()+0.5,pos.y.toDouble()+0.5,pos.z.toDouble()+0.5)
 
                  room.blocksCarved+=1
-                 this.markDirty()
+                 this.setDirty()
              }
          }
          uncarvedRooms.removeIf {
@@ -156,14 +159,14 @@ class HexxyDimStorage : PersistentState() {
     companion object {
         const val X_PADDING = 64
         const val Y_PADDING = 64
-        fun createFromNBT(nbt: NbtCompound): HexxyDimStorage {
+        fun createFromNBT(nbt: CompoundTag): HexxyDimStorage {
             val storage = HexxyDimStorage()
-            val rectangles = nbt.getIntArray("rects")
+            val rectangles = nbt.getIntArray("rects").orElseGet{IntArray(0)}
             for (i in rectangles.chunked(Room.argc)) {
                 storage.insertRoom(Room(i))
             }
 
-            nbt.getIntArray("free").toCollection(storage.free)
+            nbt.getIntArray("free").orElseGet{IntArray(0)}.toCollection(storage.free)
 
             storage.enqueRoomCarvings(
                 storage.all.filter { room -> !room.isDone }
@@ -172,26 +175,31 @@ class HexxyDimStorage : PersistentState() {
             return storage
         }
 
+        val CODEC:com.mojang.serialization.Codec<HexxyDimStorage> = CompoundTag.CODEC.xmap(::createFromNBT) { it.writeNbt(CompoundTag()) }
+        val TYPE=net.minecraft.world.level.saveddata.SavedDataType<HexxyDimStorage>(Identifier.fromNamespaceAndPath("hexdim","hexdim"),java.util.function.Supplier{HexxyDimStorage()},CODEC)
+        val DIMENSION=ResourceKey.create(Registries.DIMENSION,Identifier.fromNamespaceAndPath("hexdim","hexdim"))
         fun getServerState(server: MinecraftServer): HexxyDimStorage {
-            // (Note: arbitrary choice to use 'World.OVERWORLD' instead of 'World.END' or 'World.NETHER'.  Any work)
-            val world = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, Identifier("hexdim", "hexdim")))!!
-            val persistentStateManager = world.persistentStateManager
-
-            // The first time the following 'getOrCreate' function is called, it creates a brand new 'StateSaverAndLoader' and
-            // stores it inside the 'PersistentStateManager'. The subsequent calls to 'getOrCreate' pass in the saved
-            // 'StateSaverAndLoader' NBT on disk to our function 'StateSaverAndLoader::createFromNbt'.
-            val state: HexxyDimStorage =
-                persistentStateManager.getOrCreate({ nbt -> createFromNBT(nbt) }, { HexxyDimStorage() }, "hexdim")
-
+            val world = requireNotNull(server.getLevel(DIMENSION)) { "Missing registered hexdim:hexdim dimension" }
+            val storage = world.dataStorage
+            val state = storage.get(TYPE) ?: importHistoricalState(server)?.also { storage.set(TYPE, it) }
+                ?: storage.computeIfAbsent(TYPE)
             state.world = world
-
-            // If state is not marked dirty, when Minecraft closes, 'writeNbt' won't be called and therefore nothing will be saved.
-            // Technically it's 'cleaner' if you only mark state as dirty when there was actually a change, but the vast majority
-            // of mod writers are just going to be confused when their data isn't being saved, and so it's best just to 'markDirty' for them.
-            // Besides, it's literally just setting a bool to true, and the only time there's a 'cost' is when the file is written to disk when
-            // there were no actual change to any of the mods state (INCREDIBLY RARE).
-            state.markDirty()
+            state.setDirty()
             return state
+        }
+
+        private fun importHistoricalState(server: MinecraftServer): HexxyDimStorage? {
+            val directory = server.getWorldPath(LevelResource.ROOT).resolve("dimensions/hexdim/hexdim/data")
+            val original = directory.resolve("hexdim.dat")
+            if (Files.exists(directory.resolve("hexdim/hexdim.dat")) || Files.notExists(original)) return null
+            val wrapper = NbtIo.readCompressed(original, NbtAccounter.create(64L * 1024 * 1024))
+            val data = wrapper.getCompound("data").orElseThrow { IllegalArgumentException("Missing room data in $original") }
+            val rooms = data.getIntArray("rects").orElseThrow { IllegalArgumentException("Missing room array in $original") }
+            val free = data.getIntArray("free").orElseThrow { IllegalArgumentException("Missing free room array in $original") }
+            require(rooms.size % Room.argc == 0 && free.all { it in 0 until rooms.size / Room.argc }) {
+                "Malformed historical room or free array in $original"
+            }
+            return createFromNBT(data)
         }
     }
 }

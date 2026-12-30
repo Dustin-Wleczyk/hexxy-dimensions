@@ -1,78 +1,23 @@
 package net.walksanator.hexdim.iotas
-
 import at.petrak.hexcasting.api.casting.iota.IotaType
-import at.petrak.hexcasting.api.utils.hasByteArray
-import at.petrak.hexcasting.api.utils.styledWith
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.server.world.ServerWorld
-import net.minecraft.text.Style
-import net.minecraft.text.Text
-import net.minecraft.util.math.Vec3d
-import java.awt.Color
-
-class RoomIotaType : IotaType<RoomIota>() {
-    override fun deserialize(p0: NbtElement?, p1: ServerWorld?): RoomIota? {
-        val nbt: NbtCompound = (p0 as NbtCompound)
-        val room = Pair(
-            nbt.getInt("idx"),
-            nbt.getInt("key")
-        )
-        if (!nbt.hasByteArray("permissions")) {//legacy
-            return RoomIota(room)
-        }
-        val offset = if (nbt.getBoolean("doOffset")) {
-            Vec3d(
-                nbt.getDouble("ox"),
-                nbt.getDouble("oy"),
-                nbt.getDouble("oz")
-            )
-        } else {null}
-        return RoomIota(
-            Pair(
-                nbt.getInt("idx"),
-                nbt.getInt("key")
-            ),
-            offset,
-            nbt.getByteArray("permissions").map { it > 0 }
-        )
-    }
-
-    override fun display(p0: NbtElement?): Text = Text.literal("Room %s [%s] %s".format(
-        if ((p0 as NbtCompound).getBoolean("doOffset")){"(%s)".format(Vec3d(
-            p0.getDouble("ox"),
-            p0.getDouble("oy"),
-            p0.getDouble("oz")
-        ))}else{""},
-        p0.getByteArray("permissions").map {it > 0}.toPermissionString(),
-        p0.getInt("key").toString(16)
-    )).styledWith(Style.EMPTY.withColor(color()))
-
-    override fun color(): Int = Color(190, 100, 190).rgb
+import com.mojang.serialization.Codec
+import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.world.phys.Vec3
+import java.nio.ByteBuffer
+open class RoomIotaType(private val legacy:Boolean=false):IotaType<RoomIota>() {
+ private val DATA:com.mojang.serialization.MapCodec<RoomIota> = RecordCodecBuilder.mapCodec {i->i.group(
+ Codec.INT.fieldOf("idx").forGetter<RoomIota>{it.pay.first},Codec.INT.fieldOf("key").forGetter<RoomIota>{it.pay.second},
+ Codec.BOOL.optionalFieldOf("doOffset",false).forGetter<RoomIota>{it.spawnpos!=null},
+ Codec.DOUBLE.optionalFieldOf("ox",0.0).forGetter<RoomIota>{it.spawnpos?.x?:0.0},Codec.DOUBLE.optionalFieldOf("oy",0.0).forGetter<RoomIota>{it.spawnpos?.y?:0.0},Codec.DOUBLE.optionalFieldOf("oz",0.0).forGetter<RoomIota>{it.spawnpos?.z?:0.0},
+ Codec.BYTE_BUFFER.optionalFieldOf("permissions",ByteBuffer.wrap(byteArrayOf(1,1,1))).forGetter<RoomIota>{ByteBuffer.wrap(it.permissions.map{p->if(p)1.toByte() else 0.toByte()}.toByteArray())}
+ ).apply(i){idx,key,offset,x,y,z,perms->val bytes=perms.duplicate();val flags=mutableListOf<Boolean>();while(bytes.hasRemaining())flags.add(bytes.get()>0);RoomIota(idx to key,if(offset)Vec3(x,y,z)else null,if(legacy)listOf(true,false,false)else flags)} }
+ override fun codec()=DATA
+ override fun streamCodec():net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf,RoomIota> = object:net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf,RoomIota>{
+ override fun encode(b:net.minecraft.network.RegistryFriendlyByteBuf,v:RoomIota){b.writeVarInt(v.pay.first);b.writeInt(v.pay.second);b.writeBoolean(v.spawnpos!=null);v.spawnpos?.let{b.writeDouble(it.x);b.writeDouble(it.y);b.writeDouble(it.z)};b.writeVarInt(v.permissions.size);v.permissions.forEach{b.writeBoolean(it)}}
+ override fun decode(b:net.minecraft.network.RegistryFriendlyByteBuf):RoomIota {val idx=b.readVarInt();val key=b.readInt();val pos=if(b.readBoolean())Vec3(b.readDouble(),b.readDouble(),b.readDouble())else null;val count=b.readVarInt();require(count in 0..3);val permissions=List(count){b.readBoolean()};return RoomIota(idx to key,pos,if(legacy)listOf(true,false,false)else permissions)}
+ }
+ override fun color()=if(legacy)0xff6ebe6e.toInt()else 0xffbe64be.toInt()
 }
-
-object PermissionStrings {
-    val field = listOf("R","W","X")
-    val defaults = listOf(true,true,true)
-}
-fun List<Boolean>.toPermissionString(): String {
-    val PSFS = PermissionStrings.field.size
-    val PSF = PermissionStrings.field
-    val sb = StringBuilder()
-    for (i in this.withIndex()) {
-        if (i.index > PSFS) {break}
-        if (i.value) {
-            sb.append(
-                PSF[i.index]
-            )
-        } else {sb.append('-')}
-    }
-    return sb.toString()
-}
-
-fun List<Boolean>.setPermision(bit: String, value: Boolean): List<Boolean> {
-    val clone = mutableListOf<Boolean>()
-    this.forEach { clone.add(it) }
-    clone[PermissionStrings.field.indexOf(bit)] = value
-    return clone
-}
+object PermissionStrings {val field=listOf("R","W","X");val defaults=listOf(true,true,true)}
+fun List<Boolean>.toPermissionString()=take(3).mapIndexed{idx,value->if(value)PermissionStrings.field[idx]else "-"}.joinToString("")
+fun List<Boolean>.setPermision(bit:String,value:Boolean)=toMutableList().also{it[PermissionStrings.field.indexOf(bit)]=value}.toList()

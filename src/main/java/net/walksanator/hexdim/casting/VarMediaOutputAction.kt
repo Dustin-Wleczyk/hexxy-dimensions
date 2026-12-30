@@ -37,7 +37,7 @@ interface VarMediaOutputAction : Action {
             spellResponse.particles.map { OperatorSideEffect.Particles(it) }
         )
         return OperationResult(
-            image.copy(stack), sideEffects, continuation, HexEvalSounds.SPELL
+            image.copy(at.petrak.hexcasting.api.utils.TreeList.from(stack)), sideEffects, continuation, HexEvalSounds.SPELL.get()
         )
     }
     abstract class CastResult(val cost: Long, val particles: List<ParticleSpray>): RenderedSpell {
@@ -52,7 +52,7 @@ interface VarMediaOutputAction : Action {
             val append = run(env)
             val stack = image.stack.toMutableList()
             append.forEach { stack.add(it) }
-            return image.copy(stack)
+            return image.copy(at.petrak.hexcasting.api.utils.TreeList.from(stack))
         }
 
     }

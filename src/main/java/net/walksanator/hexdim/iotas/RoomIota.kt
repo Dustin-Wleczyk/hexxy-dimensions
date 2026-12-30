@@ -1,27 +1,27 @@
 package net.walksanator.hexdim.iotas
 
 import at.petrak.hexcasting.api.casting.iota.Iota
-import net.minecraft.nbt.NbtCompound
-import net.minecraft.nbt.NbtElement
-import net.minecraft.util.math.BlockPos
-import net.minecraft.util.math.Vec3d
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3
 import net.walksanator.hexdim.HexxyDimensions
 import net.walksanator.hexdim.util.Room
 
-open class RoomIota(val pay: Pair<Int,Int>,val spawnpos: Vec3d?,var permissions: List<Boolean>) : Iota(TYPE,pay) {
+open class RoomIota(val pay: Pair<Int,Int>,val spawnpos: Vec3?,var permissions: List<Boolean>) : Iota({TYPE}) {
 
     init {
         val pc = permissions.toMutableList()
         while (pc.size < PermissionStrings.field.size) {
-            pc.add(PermissionStrings.defaults[pc.size+1])//copy defaults
+            pc.add(PermissionStrings.defaults[pc.size])//copy defaults
         }
         permissions = pc
     }
 
     constructor(pay: Pair<Int, Int>): this(pay,null,PermissionStrings.defaults)
-    constructor(pay: Pair<Int, Int>, spawnpos: Vec3d?): this(pay,spawnpos, PermissionStrings.defaults)
+    constructor(pay: Pair<Int, Int>, spawnpos: Vec3?): this(pay,spawnpos, PermissionStrings.defaults)
 
-    override fun isTruthy(): Boolean = true
+    override fun isTruthy(env:at.petrak.hexcasting.api.casting.eval.CastingEnvironment?): Boolean = true
 
     fun getRoomIndex(): Pair<Int, Int> = pay
     fun getRoomValue(): Room {
@@ -31,16 +31,16 @@ open class RoomIota(val pay: Pair<Int,Int>,val spawnpos: Vec3d?,var permissions:
         return room
     }
 
-    fun getTeleportPosition(): Vec3d {
+    fun getTeleportPosition(): Vec3 {
         val room = getRoomValue()
         return if (spawnpos != null) {
-            Vec3d(
+            Vec3(
                 room.getX().toDouble(),
                 room.height.toDouble(),
                 room.getY().toDouble()
             ).add(spawnpos)
         } else {
-            Vec3d(
+            Vec3(
                 (room.getX().toDouble() + (room.getW().toDouble()/2)),
                 0.0,
                 (room.getY().toDouble() + (room.getH().toDouble()/2))
@@ -48,10 +48,10 @@ open class RoomIota(val pay: Pair<Int,Int>,val spawnpos: Vec3d?,var permissions:
         }
     }
 
-    override fun toleratesOther(p0: Iota?): Boolean {
+    override fun toleratesOther(p0: Iota): Boolean {
         if (p0 != null) {
             return if (p0.type == TYPE) {
-                (p0 as RoomIota).payload == payload
+                (p0 as RoomIota).pay == pay
             } else {
                 false
             }
@@ -59,8 +59,8 @@ open class RoomIota(val pay: Pair<Int,Int>,val spawnpos: Vec3d?,var permissions:
         return false
     }
 
-    override fun serialize(): NbtElement {
-        val nbt = NbtCompound()
+    fun serialize(): CompoundTag {
+        val nbt = CompoundTag()
         nbt.putInt("idx",pay.first)
         nbt.putInt("key",pay.second)
         nbt.putBoolean("doOffset",spawnpos != null)
@@ -69,11 +69,13 @@ open class RoomIota(val pay: Pair<Int,Int>,val spawnpos: Vec3d?,var permissions:
             nbt.putDouble("oy",spawnpos.y)
             nbt.putDouble("oz",spawnpos.z)
         }
-        nbt.putByteArray("permissions",permissions.map { (if (it) {1} else {0}).toByte() })
+        nbt.putByteArray("permissions",permissions.map { (if (it) {1} else {0}).toByte() }.toByteArray())
         return nbt
     }
 
-    fun copy(pay: Pair<Int,Int> = this.pay, spawnpos: Vec3d? = this.spawnpos, permissions: List<Boolean> = this.permissions) = RoomIota(pay,spawnpos,permissions)
+    override fun hashCode()=pay.hashCode()
+    override fun display():net.minecraft.network.chat.Component = net.minecraft.network.chat.Component.literal("Room ${spawnpos ?: ""} [${permissions.toPermissionString()}] ${pay.second.toString(16)}").withColor(TYPE.color())
+    fun copy(pay: Pair<Int,Int> = this.pay, spawnpos: Vec3? = this.spawnpos, permissions: List<Boolean> = this.permissions) = RoomIota(pay,spawnpos,permissions)
 
     companion object {
         val TYPE = RoomIotaType()

@@ -1,24 +1,23 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
-uniform vec2 ScreenSize;
-uniform float GameTime;
+#include <minecraft:globals.glsl>
 
-in float gameTime;
-in vec4 vertexColor;
-in vec4 normal;
+layout(location = 0) out vec4 fragColor;
 
-out vec4 fragColor;
 #define iTime (GameTime * 1200.)
-#define iMouse vec4(0.0,0.0,0.0,0.0)
 #define fragCoord (gl_FragCoord.xy)
 #define iResolution ScreenSize
 
-#define S(a, b, t) smoothstep(a, b, t)
+// GLSL leaves smoothstep with reversed edges undefined.
+float S(float a, float b, float t) {
+    return a < b ? smoothstep(a, b, t) : 1.0 - smoothstep(b, a, t);
+}
 
 float distLine(vec2 p, vec2 a, vec2 b){
     vec2 pa = p - a;
     vec2 ba = b - a;
-    float t = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    float t = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-8), 0.0, 1.0);
     return length(pa - ba*t);
 }
 

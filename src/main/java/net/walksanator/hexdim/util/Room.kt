@@ -1,6 +1,6 @@
 package net.walksanator.hexdim.util
 
-import net.minecraft.util.math.BlockPos
+import net.minecraft.core.BlockPos
 import net.walksanator.hexdim.HexxyDimStorage
 import net.walksanator.hexdim.casting.mishap.MishapInvalidRoom
 import kotlin.math.max
@@ -73,10 +73,10 @@ class Room(val rect: Rectangle, val height: Int, var key: Int?, var isDone: Bool
 
     fun stream(): Iterator<BlockPos> {
         val iter: MutableList<BlockPos> = mutableListOf()
-        BlockPos.iterate(
+        BlockPos.betweenClosed(
             getX(),0,getY(),
              getX()+max(getW()-1,0),max(height-1,0),getY()+ max(getH()-1,0)
-        ).forEach { iter.add(it.up(0)) }
+        ).forEach { iter.add(it.immutable()) }
         return iter.drop(blocksCarved).iterator()
     }
 

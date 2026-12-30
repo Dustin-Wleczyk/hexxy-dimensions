@@ -5,7 +5,7 @@ import at.petrak.hexcasting.api.casting.eval.CastingEnvironment
 import at.petrak.hexcasting.api.casting.iota.BooleanIota
 import at.petrak.hexcasting.api.casting.iota.Iota
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota
-import net.minecraft.text.Text
+import net.minecraft.network.chat.Component
 import net.walksanator.hexdim.HexxyDimensions
 import net.walksanator.hexdim.iotas.RoomIota
 
@@ -14,7 +14,7 @@ class OpDimCarved : ConstMediaAction {
     override fun execute(args: List<Iota>, env: CastingEnvironment): List<Iota> {
         val iota = args[0]
         if (iota.type != RoomIota.TYPE) {
-            throw MishapInvalidIota(iota,0, Text.translatable("hexdim.iota.room"))
+            throw MishapInvalidIota(iota,0, Component.translatable("hexdim.iota.room"))
         }
         val storage = HexxyDimensions.STORAGE.get()
         val payload = (iota as RoomIota).pay

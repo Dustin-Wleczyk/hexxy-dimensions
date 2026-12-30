@@ -5,8 +5,8 @@ import at.petrak.hexcasting.api.casting.castables.Action
 import at.petrak.hexcasting.api.casting.math.HexDir
 import at.petrak.hexcasting.api.casting.math.HexPattern
 import at.petrak.hexcasting.common.lib.hex.HexActions
-import net.minecraft.registry.Registry
-import net.minecraft.util.Identifier
+import net.minecraft.core.Registry
+import net.minecraft.resources.Identifier
 import net.walksanator.hexdim.HexxyDimensions
 import net.walksanator.hexdim.patterns.dim.*
 import java.util.function.BiConsumer
@@ -29,16 +29,12 @@ object DimPatternRegistry {
     val DIM_CARVED = pattern("qqqqqwaeaeaeaeaeadwaqaeaq", HexDir.NORTH_WEST, "dim/carved",OpDimCarved()) //
     val DIM_ESTIMATE_TIME = pattern("qqqqqwaeaeaeaeaeadqwdwqwdwdwqw", HexDir.NORTH_EAST, "dim/time",OpEstimateTime())
 
-    fun registerPatterns() {
-        val r = BiConsumer { type: ActionRegistryEntry, id: Identifier -> Registry.register(HexActions.REGISTRY, id, type) }
-        for ((key, value) in ACTIONS) {
-            r.accept(value, key)
-        }
-    }
+    val REGISTER=net.neoforged.neoforge.registries.DeferredRegister.create(at.petrak.hexcasting.api.HexRegistries.ACTION,"hexdim")
+    fun registerPatterns(bus:net.neoforged.bus.api.IEventBus){for((id,entry)in ACTIONS)REGISTER.register(id.path,java.util.function.Supplier{entry});REGISTER.register(bus)}
 
     private fun pattern(pat: String, dir: HexDir, name: String, oa: Action): ActionRegistryEntry {
-        val are = ActionRegistryEntry(HexPattern.fromAngles(pat,dir),oa)
-        val old = ACTIONS.put(Identifier(HexxyDimensions.MOD_ID,name), are)
+        val are = ActionRegistryEntry(HexPattern.fromAngleString(pat,dir),oa)
+        val old = ACTIONS.put(Identifier.fromNamespaceAndPath(HexxyDimensions.MOD_ID,name), are)
         if (old != null) {
             throw IllegalArgumentException("Typo? Duplicate id $name")
         }
